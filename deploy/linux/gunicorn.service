@@ -1,0 +1,15 @@
+[Unit]
+Description=YouDownMP3 Gunicorn Service
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/youdownmp3
+Environment="PATH=/var/www/youdownmp3/.venv/bin"
+ExecStart=/var/www/youdownmp3/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 run:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+

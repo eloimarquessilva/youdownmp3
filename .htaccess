@@ -1,0 +1,5 @@
+RewriteEngine On
+
+# Forward all requests from Laragon's auto-vhost to the local Flask app.
+RewriteRule ^$ http://127.0.0.1:5005/__laragon_index__ [P,L]
+RewriteRule ^(.*)$ http://127.0.0.1:5005/$1 [P,QSA,L]
