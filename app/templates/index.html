@@ -25,7 +25,7 @@
           </span>
           <span class="brand-copy">
             <strong>YouDown<span>MP3</span></strong>
-            <small>audio rig for playlists</small>
+            <small>audio rig v2.0</small>
           </span>
         </a>
 
@@ -34,88 +34,81 @@
           <a href="#jobs-panel">Playlists</a>
           <a href="#footer">Legal</a>
         </nav>
+
+        <button class="utility-button" type="button" aria-label="Configuracoes">
+          <svg viewBox="0 0 24 24" role="presentation">
+            <path d="m12 3 1.4 2.5 2.8.4.6 2.8 2.5 1.4-1 2.7 1 2.7-2.5 1.4-.6 2.8-2.8.4L12 21l-1.4-2.5-2.8-.4-.6-2.8-2.5-1.4 1-2.7-1-2.7 2.5-1.4.6-2.8 2.8-.4L12 3Z" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+            <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+          </svg>
+        </button>
       </header>
 
       <main class="hero-layout">
         <section class="interaction-column">
-          <div class="hero-copy">
-            <p class="section-tag">YouTube to MP3</p>
-            <h1>
-              SUA MUSICA,
-              <span>SEU ESTILO.</span>
-            </h1>
-            <p class="hero-text">
-              Transforme videos e playlists do YouTube em MP3 sem atrito. O set baixa, converte e empacota tudo em um unico ZIP.
-            </p>
-          </div>
+          <section class="hero-strip panel-surface">
+            <div class="hero-copy">
+              <p class="section-tag">Audio rig</p>
+              <h1>
+                SUA MUSICA,
+                <span>SEU ESTILO.</span>
+              </h1>
+              <p class="hero-text">
+                O set baixa, converte e empacota tudo em um unico ZIP de alta fidelidade.
+              </p>
+            </div>
+          </section>
 
           <form id="download-form" class="convert-console panel-surface" autocomplete="off">
             <div class="console-head">
               <p class="eyebrow">Input hub</p>
-              <span class="console-chip">rapido, limpo, direto</span>
             </div>
 
-            <label for="url" class="console-label">Cole o link do YouTube</label>
             <div id="converter" class="input-stack">
               <div class="input-halo"></div>
               <div class="input-shell">
+                <label for="url" class="sr-only">Cole o link do YouTube ou Playlist</label>
                 <input
                   id="url"
                   name="url"
                   type="url"
-                  placeholder="https://www.youtube.com/watch?v=..."
+                  placeholder="Cole o link do YouTube ou Playlist aqui..."
                   required
                   autocomplete="off"
                 >
                 <button type="submit" id="submit-button">
                   <span class="button-label">Converter</span>
                   <span class="button-spinner" aria-hidden="true"></span>
-                  <span class="button-arrow" aria-hidden="true">></span>
+                  <span class="button-arrow" aria-hidden="true">&#9654;</span>
                 </button>
               </div>
             </div>
 
-            <p class="console-note">
-              Video unico ou playlist. O audio vai para uma pasta temporaria e volta como pacote ZIP quando o job termina.
-            </p>
-
             <div class="trust-badges" aria-label="Recursos principais">
               <span class="trust-badge">
                 <svg viewBox="0 0 24 24" role="presentation">
-                  <path d="M9.6 16.8 5.7 13l1.4-1.4 2.5 2.4 7.3-7.3 1.4 1.4Z" fill="currentColor"></path>
+                  <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
                 </svg>
-                MP3 de alta qualidade
+                MP3 alta qualidade
               </span>
               <span class="trust-badge">
                 <svg viewBox="0 0 24 24" role="presentation">
-                  <path d="M6 4h12v2H6zm0 7h12v2H6zm0 7h8v2H6z" fill="currentColor"></path>
+                  <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
                 </svg>
                 Suporte a playlist
               </span>
               <span class="trust-badge">
                 <svg viewBox="0 0 24 24" role="presentation">
-                  <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1 14-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9Z" fill="currentColor"></path>
+                  <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
                 </svg>
                 Um ZIP no final
               </span>
             </div>
           </form>
 
-          <div class="quick-tips-mobile" aria-label="Resumo rapido">
-            <article class="tip-card">
-              <strong>Alta fidelidade</strong>
-              <span>MP3 pronto para ouvir</span>
-            </article>
-            <article class="tip-card">
-              <strong>1 ZIP</strong>
-              <span>playlist inteira no mesmo pacote</span>
-            </article>
-          </div>
-
           <section id="jobs-panel" class="jobs-panel panel-surface">
             <div class="panel-head">
-              <div>
-                <p class="eyebrow">Tarefas ativas</p>
+              <div class="panel-title-block">
+                <p class="eyebrow">Studio queue</p>
                 <h2>Studio queue</h2>
               </div>
               <span id="status-pill" class="status-pill idle">aguardando</span>
@@ -125,113 +118,132 @@
               O painel esta limpo. Cole um link para abrir o proximo set.
             </p>
 
-            <div id="empty-state" class="jobs-empty">
-              <p class="empty-title">Nenhum job ativo no momento.</p>
-              <p id="empty-copy" class="empty-copy">
-                O espaco esta pronto para receber um video unico ou uma playlist completa.
-              </p>
-            </div>
-
-            <article id="job-card" class="job-card is-hidden">
-              <div class="job-art" aria-hidden="true">
-                <svg viewBox="0 0 24 24" role="presentation">
-                  <path d="M6 4h12v12H6z" fill="none" stroke="currentColor" stroke-width="1.4"></path>
-                  <path d="m9 16 2.6-3.4 2 2 1.4-1.8L18 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
+            <div class="jobs-scroll">
+              <div id="empty-state" class="jobs-empty">
+                <p class="empty-title">Nenhum job ativo no momento.</p>
+                <p id="empty-copy" class="empty-copy">
+                  O espaco esta pronto para receber um video unico ou uma playlist completa.
+                </p>
               </div>
 
-              <div class="job-body">
-                <div class="job-topline">
-                  <h3 id="status-title">Aguardando envio</h3>
-                  <span id="job-id" class="job-id">sem job ativo</span>
-                </div>
+              <article id="job-card" class="job-card is-hidden">
+                <div class="job-summary-card">
+                  <div class="job-art" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation">
+                      <path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                      <circle cx="6" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                      <circle cx="16" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                    </svg>
+                  </div>
 
-                <p id="status-message" class="job-message">
-                  Envie uma URL para iniciar o processamento.
-                </p>
+                  <div class="job-body">
+                    <div class="job-topline">
+                      <h3 id="status-title">Aguardando envio</h3>
+                      <span id="job-id" class="job-id">sem job ativo</span>
+                    </div>
 
-                <div class="job-meta">
-                  <span id="progress-text">0 / 0 itens</span>
-                  <span id="failed-count" class="failed-count">0 ignorados</span>
-                </div>
+                    <p id="status-message" class="job-message">
+                      Envie uma URL para iniciar o processamento.
+                    </p>
 
-                <div class="progress-rail" aria-hidden="true">
-                  <div id="progress-fill" class="progress-fill"></div>
-                </div>
+                    <div class="job-meta">
+                      <span id="progress-text">0 / 0 itens</span>
+                      <span id="failed-count" class="failed-count">0 ignorados</span>
+                    </div>
 
-                <div class="job-actions">
-                  <a id="download-link" class="download-link is-hidden" href="#">Baixar ZIP</a>
-                  <span id="download-helper" class="download-helper">O arquivo final aparece aqui quando o set terminar.</span>
-                </div>
+                    <div class="progress-rail" aria-hidden="true">
+                      <div id="progress-fill" class="progress-fill"></div>
+                    </div>
 
-                <div id="error-box" class="error-box is-hidden">
-                  <p id="error-title" class="error-title">Ruido no set</p>
-                  <pre id="error-text" class="error-text"></pre>
+                    <div id="error-box" class="error-box is-hidden">
+                      <p id="error-title" class="error-title">Ruido no set</p>
+                      <pre id="error-text" class="error-text"></pre>
+                    </div>
+                  </div>
                 </div>
 
                 <ul id="file-list" class="file-list"></ul>
-              </div>
-            </article>
+              </article>
+            </div>
+
+            <div class="queue-footer">
+              <a id="download-link" class="download-link is-hidden" href="#">Baixar set completo (ZIP)</a>
+              <span id="download-helper" class="download-helper">O arquivo final aparece aqui quando o set terminar.</span>
+            </div>
           </section>
         </section>
 
         <aside class="visual-column">
           <section class="mascot-stage panel-surface">
-            <div class="stage-copy">
-              <p class="eyebrow">Mascot stage</p>
-              <h2>Operador do set</h2>
-            </div>
-
-            <div class="mascot-frame">
-              <div class="mascot-glow" aria-hidden="true"></div>
-              <div class="mascot-shell">
-                <img
-                  class="mascot-image"
-                  src="{{ url_for('static', filename='assets/mascote.png') }}"
-                  alt="Mascote do YouDownMP3"
-                >
+            <div class="stage-head">
+              <div class="stage-copy">
+                <p class="eyebrow">Mascot stage</p>
+                <h2>Operador do set</h2>
               </div>
               <span class="mascot-live">LIVE</span>
             </div>
 
-            <div class="mascot-meter">
-              <div class="meter-copy">
-                <span>0% Emo</span>
-                <span>100% Rock</span>
+            <div class="mascot-stage-body">
+              <div class="mascot-frame">
+                <div class="mascot-glow" aria-hidden="true"></div>
+                <div class="mascot-shell">
+                  <video
+                    class="mascot-media"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="auto"
+                    aria-label="Mascote do YouDownMP3 em loop"
+                  >
+                    <source src="{{ url_for('static', filename='assets/mascote.mp4') }}" type="video/mp4">
+                  </video>
+                </div>
               </div>
-              <div class="meter-bar" aria-hidden="true">
-                <div id="mascot-meter-fill" class="meter-fill"></div>
+
+              <div class="mascot-console">
+                <div class="mascot-meter">
+                  <div class="meter-copy">
+                    <span>0% Emo</span>
+                    <span>100% Rock</span>
+                  </div>
+                  <div class="meter-bar" aria-hidden="true">
+                    <div id="mascot-meter-fill" class="meter-fill"></div>
+                  </div>
+                </div>
+
+                <p id="mascot-caption" class="mascot-caption">
+                  "Set finalizado. Tudo embalado e pronto para baixar."
+                </p>
+
+                <div class="stage-readouts" aria-label="Resumo do produto">
+                  <article class="stage-readout">
+                    <span class="stage-icon" aria-hidden="true">&#9835;</span>
+                    <div>
+                      <strong>Total audio</strong>
+                      <span id="stage-total-audio">0.0 MB</span>
+                    </div>
+                  </article>
+                  <article class="stage-readout">
+                    <span class="stage-icon" aria-hidden="true">&#8599;</span>
+                    <div>
+                      <strong>Links processados</strong>
+                      <span id="stage-links-processed">0 itens</span>
+                    </div>
+                  </article>
+                </div>
               </div>
             </div>
-
-            <p id="mascot-caption" class="mascot-caption">
-              Operador em espera. Cole um link para ligar o amplificador.
-            </p>
           </section>
-
-          <div class="desktop-stats" aria-label="Resumo do produto">
-            <article class="stat-card">
-              <strong>Playlists</strong>
-              <span>extraidas item por item</span>
-            </article>
-            <article class="stat-card">
-              <strong>Temp jobs</strong>
-              <span>armazenamento isolado por sessao</span>
-            </article>
-            <article class="stat-card">
-              <strong>1 clique</strong>
-              <span>download final em ZIP</span>
-            </article>
-          </div>
         </aside>
       </main>
 
       <footer id="footer" class="site-footer">
-        <p>© 2026 YouDownMP3. Criado para quem trata playlist como repertorio.</p>
+        <p>&copy; 2026 YouDownMP3. Criado para quem trata playlist como repertorio.</p>
         <nav aria-label="Links legais">
-          <a href="#converter">Converter</a>
-          <a href="#jobs-panel">Jobs</a>
           <a href="#footer">Termos</a>
+          <a href="#jobs-panel">Jobs</a>
+          <a href="#converter">Contato</a>
         </nav>
       </footer>
     </div>

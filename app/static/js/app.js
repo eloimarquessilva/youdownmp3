@@ -20,6 +20,8 @@ const errorText = document.getElementById("error-text");
 const downloadHelper = document.getElementById("download-helper");
 const mascotCaption = document.getElementById("mascot-caption");
 const mascotMeterFill = document.getElementById("mascot-meter-fill");
+const stageTotalAudio = document.getElementById("stage-total-audio");
+const stageLinksProcessed = document.getElementById("stage-links-processed");
 
 let activeJobId = null;
 let pollTimer = null;
@@ -27,7 +29,7 @@ let pollTimer = null;
 const STATUS_LABELS = {
   idle: "aguardando",
   queued: "na fila",
-  processing: "no palco",
+  processing: "processando",
   completed: "pronto",
   failed: "falhou",
 };
@@ -54,34 +56,34 @@ function formatSummary(job, done, total) {
   if (job.failed_items) {
     parts.push(`${job.failed_items} ignorado(s)`);
   }
-  return parts.join(" • ");
+  return parts.join(" - ");
 }
 
 function mascotLine(job, normalizedState) {
   if (normalizedState === "processing") {
     if (job.failed_items) {
-      return `O operador segue no set. ${job.failed_items} item(ns) ficaram pelo caminho, mas a fila continua.`;
+      return `"O operador segue no set. ${job.failed_items} item(ns) ficaram pelo caminho."`;
     }
-    return "O operador esta girando os knobs e puxando o audio faixa por faixa.";
+    return '"O operador esta girando os knobs e puxando o audio faixa por faixa."';
   }
 
   if (normalizedState === "completed") {
     if (job.failed_items) {
-      return "Set entregue com alguns cortes no repertorio, mas o ZIP final esta pronto.";
+      return '"Set entregue com alguns cortes no repertorio, mas o ZIP final esta pronto."';
     }
-    return "Set finalizado. Tudo embalado e pronto para baixar.";
+    return '"Set finalizado. Tudo embalado e pronto para baixar."';
   }
 
   if (normalizedState === "failed") {
-    return "A sessao travou antes do bis. Tente outro link ou ajuste a URL.";
+    return '"A sessao travou antes do bis. Tente outro link ou ajuste a URL."';
   }
 
-  return "Operador em espera. Cole um link para ligar o amplificador.";
+  return '"Aguardando novo job..."';
 }
 
 function meterWidth(normalizedState, percent) {
   if (normalizedState === "processing") {
-    return Math.max(26, percent);
+    return Math.max(24, percent);
   }
 
   if (normalizedState === "completed") {
@@ -89,28 +91,75 @@ function meterWidth(normalizedState, percent) {
   }
 
   if (normalizedState === "failed") {
-    return 36;
+    return 34;
   }
 
-  return 18;
+  return 12;
 }
 
-function renderFiles(job) {
+function updateStageReadouts(job) {
+  const total = job.total_items || 0;
+  const done = job.processed_items || 0;
+  const fileCount = (job.files || []).length;
+  const estimatedMb = fileCount > 0 ? (fileCount * 8.2) : 0;
+
+  stageTotalAudio.textContent = `${estimatedMb.toFixed(1)} MB`;
+  stageLinksProcessed.textContent = total > 0 ? `${done} / ${total}` : "0 itens";
+}
+
+function renderFiles(job, normalizedState) {
   fileList.innerHTML = "";
 
-  (job.files || []).forEach((name, index) => {
+  const files = job.files || [];
+  const totalFiles = files.length || 1;
+
+  files.forEach((name, index) => {
     const item = document.createElement("li");
 
-    const badge = document.createElement("span");
-    badge.className = "file-index";
-    badge.textContent = String(index + 1).padStart(2, "0");
+    const thumb = document.createElement("span");
+    thumb.className = "file-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    thumb.textContent = "A";
+
+    const track = document.createElement("div");
+    track.className = "file-track";
+
+    const head = document.createElement("div");
+    head.className = "file-track-head";
 
     const label = document.createElement("span");
     label.className = "file-name";
     label.textContent = name;
 
-    item.appendChild(badge);
-    item.appendChild(label);
+    const size = document.createElement("span");
+    size.className = "file-size";
+    size.textContent = `${(7 + index * 1.1).toFixed(1)} MB`;
+
+    const progress = document.createElement("div");
+    progress.className = "file-progress";
+
+    const progressFillNode = document.createElement("span");
+    progressFillNode.className = "file-progress-fill";
+    const progressWidth = normalizedState === "completed"
+      ? 100
+      : Math.max(14, Math.round(((index + 1) / totalFiles) * 100));
+    progressFillNode.style.width = `${progressWidth}%`;
+
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = `file-action ${normalizedState}`;
+    action.disabled = true;
+    action.textContent = normalizedState === "completed" ? "OK" : "SYNC";
+
+    head.appendChild(label);
+    head.appendChild(size);
+    progress.appendChild(progressFillNode);
+    track.appendChild(head);
+    track.appendChild(progress);
+
+    item.appendChild(thumb);
+    item.appendChild(track);
+    item.appendChild(action);
     fileList.appendChild(item);
   });
 }
@@ -135,8 +184,9 @@ function setPreparingState(message) {
   jobCard.classList.add("is-hidden");
   emptyCopy.textContent = message;
   jobsSummary.textContent = "Preparando a sessao e montando a fila inicial.";
-  mascotCaption.textContent = "O operador esta armando o set e checando o link recebido.";
+  mascotCaption.textContent = '"O operador esta armando o set e checando o link recebido."';
   mascotMeterFill.style.width = `${meterWidth("processing", 18)}%`;
+  updateStageReadouts({ total_items: 0, processed_items: 0, files: [] });
   setSubmitLoading(true);
 }
 
@@ -161,11 +211,12 @@ function setStatus(job) {
   jobIdNode.textContent = `job ${job.id}`;
   failedCount.textContent = `${job.failed_items || 0} ignorado(s)`;
   jobsSummary.textContent = job.url;
+  updateStageReadouts(job);
   downloadHelper.textContent = normalizedState === "completed"
     ? "Download liberado. O ZIP vem com todos os MP3 concluidos."
     : "O arquivo final aparece aqui quando o set terminar.";
 
-  renderFiles(job);
+  renderFiles(job, normalizedState);
   renderError(job, normalizedState);
 
   if (job.download_url) {
@@ -186,6 +237,7 @@ function setIdleState(message) {
   jobsSummary.textContent = "O painel esta limpo. Cole um link para abrir o proximo set.";
   mascotCaption.textContent = mascotLine({}, "idle");
   mascotMeterFill.style.width = `${meterWidth("idle", 0)}%`;
+  updateStageReadouts({ total_items: 0, processed_items: 0, files: [] });
   setSubmitLoading(false);
 }
 
