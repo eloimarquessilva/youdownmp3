@@ -1,92 +1,56 @@
 # YouDownMP3
 
-Aplicacao web em Python para receber um link de video ou playlist do YouTube, converter o audio para MP3 e entregar os arquivos em um unico ZIP.
+Aplicação web para transformar links do YouTube (vídeos ou playlists) em um ZIP contendo apenas os MP3 resultantes. A arquitetura centra em jobs curtos, armazenamento temporário e um worker de limpeza que garante estabilidade mesmo sob carga moderada.
 
-## Stack
+## Status
+- ✅ Compatível com Python 3.11+ e testes básicos via `python -m compileall`.
+- 🛠️ CI verifica instalação das dependências e compilação rápida antes de qualquer merge.
 
-- Flask
-- yt-dlp
-- ffmpeg
-- Waitress no Windows
-- Gunicorn no Linux
-- Apache como proxy reverso
+## Stack tecnológica
+- **Backend:** Flask + `app.services.jobs` (threads, yt-dlp, FFmpeg).
+- **Worker:** threads com `JobRegistry` e limpeza periódica (`start_cleanup_worker`).
+- **Servidor:** Waitress no Windows, Gunicorn no Linux, normalmente atrás de um proxy reverso (Apache/Nginx).
 
-## Requisitos
+## Quick start
+1. Instale o Python 3.11+ e certifique-se de que `ffmpeg`, `yt-dlp` e `curl` (opcional) estão no `PATH`.
+2. Crie um virtualenv: `python -m venv .venv` e ative com `.venv/Scripts/activate` (Windows) ou `source .venv/bin/activate` (Linux/macOS).
+3. Instale dependências: `pip install -r requirements.txt`.
+4. Copie `.env.example` para `.env` e ajuste `SECRET_KEY`, limites (`MAX_PLAYLIST_ITEMS`, `MAX_CONCURRENT_JOBS`) e `STORAGE_ROOT` conforme necessário.
+5. Para rodar localmente no Laragon/Windows: execute `start_waitress.ps1` (ou `waitress-serve --host 127.0.0.1 --port 5005 run:app` diretamente).
+6. Para ambientes Linux/produção, rode `pip install -r requirements-prod-linux.txt` conforme `docs/deployment.md` (inclui o `gunicorn` extra).
+7. Para desenvolvimento rápido: `python run.py` usa o servidor Flask embutido.
 
-- Python 3.11+
-- ffmpeg disponivel no `PATH`
-- Apache com `mod_proxy` e `mod_proxy_http`
+> Para produção, consulte `docs/deployment.md` e os exemplos em `deploy/` para configurações de proxy reverso e systemd.
 
-## Setup local no Laragon
+## Variáveis de ambiente
+| Variável | Descrição | Padrão |
+|----------|-----------|--------|
+| `FLASK_ENV` | Controla o modo do Flask (`development` vs `production`). | `production` |
+| `SECRET_KEY` | Chave secreta do Flask. Deve ser única por deploy. | `change-me` |
+| `STORAGE_ROOT` | Diretório raiz para jobs, MP3 temporários e ZIPs. | `storage/jobs` |
+| `JOB_TTL_MINUTES` | Tempo em minutos antes do cleanup remover um job antigo. | `60` |
+| `MAX_PLAYLIST_ITEMS` | Limita quantos itens uma playlist pode ter. | `200` |
+| `MAX_CONCURRENT_JOBS` | Quantos downloads podem rodar ao mesmo tempo. | `2` |
+| `CLEANUP_INTERVAL_SECONDS` | Frequência (em segundos) do worker de limpeza. | `600` |
+| `MP3_QUALITY` | Bitrate solicitado ao FFmpeg. | `192` |
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-waitress-serve --host 127.0.0.1 --port 5005 run:app
-```
+Todas estão descritas em `.env.example` e carregadas automaticamente via `python-dotenv` em `app/config.py`.
 
-Ou use o atalho:
+## Arquitetura resumida
+- `JobRegistry` cria metadados (`storage/jobs/<id>/meta.json`), processa vídeos/playlists, gera MP3s e compacta o resultado em `result.zip`.
+- `start_cleanup_worker` chama `cleanup_expired` periodicamente para manter o storage enxuto e reaproveitar workers.
+- As rotas JSON (`/jobs`, `/jobs/<id>/status`, `/jobs/<id>/download`) expõem o mínimo necessário para um frontend puro ou integrações.
+- Veja `docs/architecture.md` para um desenho completo, incluindo ciclo de vida, storage layout e variáveis de configuração.
 
-```powershell
-.\start_waitress.ps1
-```
+## Deploy e operação
+- Consulte `docs/deployment.md` para pré-requisitos, templates Apache e systemd (em `deploy/laragon` e `deploy/linux`).
+- A documentação operacional em `docs/operations.md` cobre limpeza automática, ajustes de performance e backup.
+- O endpoint `GET /health` pode ser usado por health checks simples.
 
-Se quiser usar o servidor embutido do Flask durante o desenvolvimento:
+## Contribuições
+- Leia `CONTRIBUTING.md` e siga `CODE_OF_CONDUCT.md` antes de abrir issues ou PRs.
+- Use templates em `.github/ISSUE_TEMPLATE/` e `.github/pull_request_template.md` para garantir informações completas.
+- Atualize `CHANGELOG.md` ao adicionar funcionalidades ou corrigir bugs significativos.
 
-```powershell
-python run.py
-```
-
-## Fluxo
-
-1. O usuario envia uma URL do YouTube.
-2. A aplicacao cria um job com pasta temporaria propria.
-3. O `yt-dlp` baixa o audio e usa `ffmpeg` para gerar MP3.
-4. Todos os MP3 do job sao compactados em `result.zip`.
-5. O frontend consulta o status por polling e libera o download quando concluir.
-
-## Estrutura
-
-```text
-app/
-  static/
-  templates/
-  services/
-deploy/
-storage/jobs/
-run.py
-```
-
-## Configuracao do Apache no Laragon
-
-1. Habilite no `httpd.conf`:
-
-```apache
-LoadModule proxy_module modules/mod_proxy.so
-LoadModule proxy_http_module modules/mod_proxy_http.so
-```
-
-2. Inclua um VirtualHost baseado em [deploy/laragon/apache-vhost.conf](deploy/laragon/apache-vhost.conf).
-
-3. Reinicie o Apache do Laragon.
-
-## Deploy em Linux
-
-- Instale tambem `requirements-linux.txt`.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-linux.txt
-```
-
-- Ajuste [deploy/linux/gunicorn.service](deploy/linux/gunicorn.service).
-- Configure o Apache com [deploy/linux/apache-vhost.conf](deploy/linux/apache-vhost.conf).
-
-## Observacoes operacionais
-
-- O projeto limpa jobs antigos automaticamente com base em `JOB_TTL_MINUTES`.
-- O limite padrao de playlist fica em `MAX_PLAYLIST_ITEMS` e agora vem configurado em `200`.
-- O processamento e feito em threads locais. Para alta carga, vale migrar jobs para fila dedicada.
+## Licença
+- MIT (veja `LICENSE`).
